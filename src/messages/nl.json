@@ -58,7 +58,11 @@
     "unavailable": "Niet beschikbaar",
     "note": "Notitie",
     "assignedTo": "Toegewezen aan",
-    "downloadBackup": "PDF-backup downloaden"
+    "downloadBackup": "PDF-backup downloaden",
+    "syncGoogleCalendar": "Synchroniseer naar Google Agenda",
+    "syncingGoogleCalendar": "Synchroniseren...",
+    "googleCalendarSynced": "Agenda bijgewerkt ({count} events)",
+    "googleCalendarSyncFailed": "Synchronisatie mislukt. Controleer de Google-configuratie."
   },
   "event": {
     "briefingTitle": "Briefing",

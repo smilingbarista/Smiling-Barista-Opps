@@ -58,7 +58,11 @@
     "unavailable": "Indisponible",
     "note": "Note",
     "assignedTo": "Assigné à",
-    "downloadBackup": "Télécharger la sauvegarde PDF"
+    "downloadBackup": "Télécharger la sauvegarde PDF",
+    "syncGoogleCalendar": "Synchroniser avec Google Agenda",
+    "syncingGoogleCalendar": "Synchronisation...",
+    "googleCalendarSynced": "Agenda mis à jour ({count} événements)",
+    "googleCalendarSyncFailed": "Échec de la synchronisation. Vérifiez la configuration Google."
   },
   "event": {
     "briefingTitle": "Briefing",

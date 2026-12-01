@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
 import { veloprepChecklistName } from "@/lib/checklist-label";
+import { syncEventsToGoogleCalendar } from "@/lib/google-calendar";
 import { WIX_WORKSHOPS_TAG } from "@/lib/wix";
 
 // Ververst de gecachte workshopdata uit Wix. Wordt aangeroepen door de
@@ -13,6 +14,25 @@ export async function refreshWorkshops() {
   if (!profile) throw new Error("Not authenticated");
 
   updateTag(WIX_WORKSHOPS_TAG);
+}
+
+export async function syncGoogleCalendar(): Promise<{ synced: number }> {
+  const profile = await getCurrentProfile();
+  if (profile?.role !== "admin") {
+    throw new Error("Only admins can sync the Google Calendar");
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("events")
+    .select(
+      "id, title, event_date, service_start, service_end, address, description, barista_names, pending, event_dates(id, event_date, service_start, service_end)",
+    )
+    .neq("status", "gearchiveerd");
+
+  if (error) throw error;
+  const synced = await syncEventsToGoogleCalendar(data ?? []);
+  return { synced };
 }
 
 export async function createEvent(formData: FormData) {

@@ -6,6 +6,7 @@ import { CalendarView } from "@/components/calendar-view";
 import { AvailabilityForm } from "@/components/availability-form";
 import { NewEventForm } from "@/components/new-event-form";
 import { RefreshWorkshopsButton } from "@/components/refresh-workshops-button";
+import { SyncGoogleCalendarButton } from "@/components/sync-google-calendar-button";
 import type { WorkshopSession } from "@/lib/wix";
 import type { EventDateRow, EventRow, AvailabilityRow } from "@/lib/types";
 
@@ -46,7 +47,8 @@ export function KalenderClient({
         <AvailabilityForm />
       )}
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        {isAdmin && <SyncGoogleCalendarButton />}
         <RefreshWorkshopsButton />
       </div>
 

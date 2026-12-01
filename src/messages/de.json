@@ -58,7 +58,11 @@
     "unavailable": "Nicht verfügbar",
     "note": "Notiz",
     "assignedTo": "Zugewiesen an",
-    "downloadBackup": "PDF-Backup herunterladen"
+    "downloadBackup": "PDF-Backup herunterladen",
+    "syncGoogleCalendar": "Mit Google Kalender synchronisieren",
+    "syncingGoogleCalendar": "Synchronisierung...",
+    "googleCalendarSynced": "Kalender aktualisiert ({count} Events)",
+    "googleCalendarSyncFailed": "Synchronisierung fehlgeschlagen. Google-Konfiguration prüfen."
   },
   "event": {
     "briefingTitle": "Briefing",

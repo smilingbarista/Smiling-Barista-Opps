@@ -28,13 +28,20 @@ export type GoogleCalendarSyncFailure =
   | "authentication"
   | "invalid_private_key"
   | "permission"
+  | "api_disabled"
+  | "quota_exceeded"
   | "calendar_not_found"
   | "database"
   | "google_api";
 
 export async function syncGoogleCalendar(): Promise<
   | { synced: number; error?: never; status?: never }
-  | { synced?: never; error: GoogleCalendarSyncFailure; status?: number }
+  | {
+      synced?: never;
+      error: GoogleCalendarSyncFailure;
+      status?: number;
+      googleReason?: string;
+    }
 > {
   const profile = await getCurrentProfile();
   if (profile?.role !== "admin") {
@@ -67,10 +74,30 @@ export async function syncGoogleCalendar(): Promise<
     if (message.includes("private key is invalid")) {
       return { error: "invalid_private_key" };
     }
-    if (message.includes("(403)")) return { error: "permission" };
+    const googleReason = message.match(/reason=([A-Za-z0-9_]+)/)?.[1];
+    if (
+      googleReason === "accessNotConfigured" ||
+      googleReason === "SERVICE_DISABLED"
+    ) {
+      return { error: "api_disabled", googleReason };
+    }
+    if (
+      googleReason === "quotaExceeded" ||
+      googleReason === "rateLimitExceeded" ||
+      googleReason === "userRateLimitExceeded"
+    ) {
+      return { error: "quota_exceeded", googleReason };
+    }
+    if (message.includes("(403")) {
+      return { error: "permission", googleReason };
+    }
     if (message.includes("(404)")) return { error: "calendar_not_found" };
     const status = message.match(/\((\d{3})\)/)?.[1];
-    return { error: "google_api", status: status ? Number(status) : undefined };
+    return {
+      error: "google_api",
+      status: status ? Number(status) : undefined,
+      googleReason,
+    };
   }
 }
 

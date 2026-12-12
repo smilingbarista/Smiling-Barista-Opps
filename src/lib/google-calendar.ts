@@ -184,7 +184,16 @@ async function calendarRequest<T>(
   });
 
   if (!response.ok) {
-    throw new Error(`Google Calendar request failed (${response.status})`);
+    const errorBody = (await response.json().catch(() => null)) as
+      | { error?: { errors?: { reason?: string }[]; status?: string } }
+      | null;
+    const reason =
+      errorBody?.error?.errors?.[0]?.reason ?? errorBody?.error?.status;
+    throw new Error(
+      `Google Calendar request failed (${response.status}${
+        reason && /^[A-Za-z0-9_]+$/.test(reason) ? `; reason=${reason}` : ""
+      })`,
+    );
   }
   if (response.status === 204) return null;
   return (await response.json()) as T;

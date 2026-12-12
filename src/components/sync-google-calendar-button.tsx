@@ -12,7 +12,12 @@ export function SyncGoogleCalendarButton() {
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<
     | { type: "success" }
-    | { type: "error"; reason: GoogleCalendarSyncFailure; status?: number }
+    | {
+        type: "error";
+        reason: GoogleCalendarSyncFailure;
+        status?: number;
+        googleReason?: string;
+      }
     | null
   >(null);
   const [syncedCount, setSyncedCount] = useState(0);
@@ -32,6 +37,7 @@ export function SyncGoogleCalendarButton() {
                   type: "error",
                   reason: response.error,
                   status: response.status,
+                  googleReason: response.googleReason,
                 });
                 return;
               }
@@ -53,11 +59,10 @@ export function SyncGoogleCalendarButton() {
       )}
       {result?.type === "error" && (
         <span role="alert" className="text-sm text-red-700">
-          {result.reason === "google_api"
-            ? t("googleCalendarSyncErrors.google_api", {
-                status: result.status ?? "onbekend",
-              })
-            : t(`googleCalendarSyncErrors.${result.reason}`)}
+          {t(`googleCalendarSyncErrors.${result.reason}`, {
+            status: result.status ?? "onbekend",
+            reason: result.googleReason ?? "unknown",
+          })}
         </span>
       )}
     </div>

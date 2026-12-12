@@ -66,10 +66,12 @@
       "not_configured": "Google-sync niet ingesteld: vul de service-account e-mail en private key in de serveromgeving in.",
       "authentication": "Google weigert de service-accountgegevens. Controleer e-mail, private key en Google Calendar API.",
       "invalid_private_key": "De Google private key heeft een ongeldig formaat. Plak in Vercel alleen de keywaarde; zonder .env-aanhalingstekens.",
-      "permission": "Geen toegang tot deze agenda. Deel de agenda met het service-account met rechten om afspraken te wijzigen.",
+      "permission": "Google weigert agendatoegang (code {reason}). Controleer of dit exacte service-account de agenda mag wijzigen.",
+      "api_disabled": "Google Calendar API is niet ingeschakeld voor het service-accountproject (code {reason}).",
+      "quota_exceeded": "De Google Calendar API-limiet is bereikt (code {reason}).",
       "calendar_not_found": "Agenda niet gevonden. Controleer GOOGLE_CALENDAR_ID en of de agenda gedeeld is met het service-account.",
       "database": "Events konden niet uit Supabase worden gelezen.",
-      "google_api": "Google Calendar gaf HTTP-status {status} terug. Controleer API-status en agenda-instellingen."
+      "google_api": "Google Calendar gaf HTTP-status {status} (code {reason}). Controleer API-status en agenda-instellingen."
     },
     "importGoogleWorkshops": "Workshops importeren als events",
     "importingGoogleWorkshops": "Importeren...",

@@ -66,10 +66,12 @@
       "not_configured": "Google-Synchronisierung nicht eingerichtet: Dienstkonto-E-Mail und privaten Schlüssel in der Serverumgebung hinterlegen.",
       "authentication": "Google hat die Dienstkonto-Zugangsdaten abgelehnt. E-Mail, privaten Schlüssel und Calendar API prüfen.",
       "invalid_private_key": "Das Format des Google-Privatschlüssels ist ungültig. In Vercel nur den Schlüsselwert ohne .env-Anführungszeichen einfügen.",
-      "permission": "Das Dienstkonto hat keinen Zugriff auf diesen Kalender. Kalender mit Änderungsrechten freigeben.",
+      "permission": "Google hat den Kalenderzugriff verweigert (Code {reason}). Prüfen, ob dieses Dienstkonto den Kalender bearbeiten darf.",
+      "api_disabled": "Die Google Calendar API ist für das Projekt des Dienstkontos nicht aktiviert (Code {reason}).",
+      "quota_exceeded": "Das Kontingent der Google Calendar API wurde überschritten (Code {reason}).",
       "calendar_not_found": "Kalender nicht gefunden. GOOGLE_CALENDAR_ID und Kalenderfreigabe prüfen.",
       "database": "Events konnten nicht aus Supabase gelesen werden.",
-      "google_api": "Google Calendar hat den HTTP-Status {status} zurückgegeben. API-Status und Kalendereinstellungen prüfen."
+      "google_api": "Google Calendar hat den HTTP-Status {status} (Code {reason}) zurückgegeben. API-Status und Kalendereinstellungen prüfen."
     },
     "importGoogleWorkshops": "Workshops als Events importieren",
     "importingGoogleWorkshops": "Importiere...",

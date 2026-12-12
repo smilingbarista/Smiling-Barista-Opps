@@ -65,6 +65,7 @@
     "googleCalendarSyncErrors": {
       "not_configured": "Google-Synchronisierung nicht eingerichtet: Dienstkonto-E-Mail und privaten Schlüssel in der Serverumgebung hinterlegen.",
       "authentication": "Google hat die Dienstkonto-Zugangsdaten abgelehnt. E-Mail, privaten Schlüssel und Calendar API prüfen.",
+      "invalid_private_key": "Das Format des Google-Privatschlüssels ist ungültig. In Vercel nur den Schlüsselwert ohne .env-Anführungszeichen einfügen.",
       "permission": "Das Dienstkonto hat keinen Zugriff auf diesen Kalender. Kalender mit Änderungsrechten freigeben.",
       "calendar_not_found": "Kalender nicht gefunden. GOOGLE_CALENDAR_ID und Kalenderfreigabe prüfen.",
       "database": "Events konnten nicht aus Supabase gelesen werden.",

@@ -65,6 +65,7 @@
     "googleCalendarSyncErrors": {
       "not_configured": "Google sync is not configured: add the service account email and private key to the server environment.",
       "authentication": "Google rejected the service account credentials. Check the email, private key, and Calendar API.",
+      "invalid_private_key": "The Google private key format is invalid. In Vercel, paste only the key value without .env quotation marks.",
       "permission": "The service account cannot access this calendar. Share it with the account and allow event changes.",
       "calendar_not_found": "Calendar not found. Check GOOGLE_CALENDAR_ID and calendar sharing.",
       "database": "Events could not be read from Supabase.",

@@ -62,6 +62,17 @@ function encodeBase64Url(value: string): string {
   return Buffer.from(value).toString("base64url");
 }
 
+function normalizePrivateKey(value: string): string {
+  let privateKey = value.trim();
+  if (
+    (privateKey.startsWith('"') && privateKey.endsWith('"')) ||
+    (privateKey.startsWith("'") && privateKey.endsWith("'"))
+  ) {
+    privateKey = privateKey.slice(1, -1);
+  }
+  return privateKey.replace(/\\n/g, "\n");
+}
+
 function workshopTitle(title: string): boolean {
   return /\b(?:workshops?|cursussen?|courses?|latte art|barista|slow brew|cocktail)\b/i.test(
     title,
@@ -132,9 +143,14 @@ async function getAccessToken(): Promise<string> {
       }),
     ),
   ].join(".");
-  const signature = createSign("RSA-SHA256")
-    .update(unsignedToken)
-    .sign(privateKey.replace(/\\n/g, "\n"), "base64url");
+  let signature: string;
+  try {
+    signature = createSign("RSA-SHA256")
+      .update(unsignedToken)
+      .sign(normalizePrivateKey(privateKey), "base64url");
+  } catch {
+    throw new Error("Google Calendar private key is invalid");
+  }
 
   const response = await fetch(TOKEN_URL, {
     method: "POST",

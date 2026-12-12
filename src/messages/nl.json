@@ -65,6 +65,7 @@
     "googleCalendarSyncErrors": {
       "not_configured": "Google-sync niet ingesteld: vul de service-account e-mail en private key in de serveromgeving in.",
       "authentication": "Google weigert de service-accountgegevens. Controleer e-mail, private key en Google Calendar API.",
+      "invalid_private_key": "De Google private key heeft een ongeldig formaat. Plak in Vercel alleen de keywaarde; zonder .env-aanhalingstekens.",
       "permission": "Geen toegang tot deze agenda. Deel de agenda met het service-account met rechten om afspraken te wijzigen.",
       "calendar_not_found": "Agenda niet gevonden. Controleer GOOGLE_CALENDAR_ID en of de agenda gedeeld is met het service-account.",
       "database": "Events konden niet uit Supabase worden gelezen.",

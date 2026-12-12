@@ -26,6 +26,7 @@ export async function refreshWorkshops() {
 export type GoogleCalendarSyncFailure =
   | "not_configured"
   | "authentication"
+  | "invalid_private_key"
   | "permission"
   | "calendar_not_found"
   | "database"
@@ -62,6 +63,9 @@ export async function syncGoogleCalendar(): Promise<
       syncError instanceof Error ? syncError.message : "";
     if (message.includes("authentication failed")) {
       return { error: "authentication" };
+    }
+    if (message.includes("private key is invalid")) {
+      return { error: "invalid_private_key" };
     }
     if (message.includes("(403)")) return { error: "permission" };
     if (message.includes("(404)")) return { error: "calendar_not_found" };

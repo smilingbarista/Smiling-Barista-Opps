@@ -62,11 +62,19 @@
     "syncGoogleCalendar": "Synchroniser avec Google Agenda",
     "syncingGoogleCalendar": "Synchronisation...",
     "googleCalendarSynced": "Agenda mis à jour ({count} événements)",
-    "googleCalendarSyncFailed": "Échec de la synchronisation. Vérifiez la configuration Google.",
+    "googleCalendarSyncErrors": {
+      "not_configured": "Synchronisation Google non configurée : ajoutez l'e-mail du compte de service et la clé privée dans l'environnement serveur.",
+      "authentication": "Google a refusé les identifiants du compte de service. Vérifiez l'e-mail, la clé privée et l'API Calendar.",
+      "permission": "Le compte de service n'a pas accès à cet agenda. Partagez-le avec l'autorisation de modifier les événements.",
+      "calendar_not_found": "Agenda introuvable. Vérifiez GOOGLE_CALENDAR_ID et le partage de l'agenda.",
+      "database": "Impossible de lire les événements depuis Supabase.",
+      "google_api": "Google Calendar a renvoyé une erreur. Vérifiez l'API et les paramètres de l'agenda."
+    },
     "importGoogleWorkshops": "Importer les ateliers comme événements",
     "importingGoogleWorkshops": "Importation...",
     "googleWorkshopsImported": "Ateliers traités ({count})",
-    "googleWorkshopsImportFailed": "Échec de l'importation. Vérifiez la configuration Google."
+    "googleWorkshopsImportFailed": "Échec de l'importation. Vérifiez la configuration Google.",
+    "googleCalendarNotConfigured": "Import Google ignoré : les identifiants du compte de service sont manquants."
   },
   "event": {
     "briefingTitle": "Briefing",
@@ -112,6 +120,12 @@
     "breakfast": "Petit-déjeuner",
     "personalizationSection": "Personnalisation",
     "personalizationItems": "Nappe, gobelets, menu, ...",
+    "personalizationSail": "Nappe",
+    "personalizationCups": "Gobelets",
+    "personalizationMenu": "Menu",
+    "personalizationNeeded": "Nécessaire",
+    "personalizationDone": "Terminé",
+    "personalizationNote": "Note",
     "extra": "Extra",
     "checklistRemarks": "Des remarques, cher Barista ?",
     "logisticsFlow": "Flux logistique interne",

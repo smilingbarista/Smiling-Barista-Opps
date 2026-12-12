@@ -2,12 +2,17 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { syncGoogleCalendar } from "@/app/[locale]/kalender/actions";
+import {
+  syncGoogleCalendar,
+  type GoogleCalendarSyncFailure,
+} from "@/app/[locale]/kalender/actions";
 
 export function SyncGoogleCalendarButton() {
   const t = useTranslations("calendar");
   const [pending, startTransition] = useTransition();
-  const [result, setResult] = useState<"success" | "error" | null>(null);
+  const [result, setResult] = useState<
+    { type: "success" } | { type: "error"; reason: GoogleCalendarSyncFailure } | null
+  >(null);
   const [syncedCount, setSyncedCount] = useState(0);
 
   return (
@@ -20,10 +25,14 @@ export function SyncGoogleCalendarButton() {
             setResult(null);
             try {
               const response = await syncGoogleCalendar();
+              if (response.error) {
+                setResult({ type: "error", reason: response.error });
+                return;
+              }
               setSyncedCount(response.synced);
-              setResult("success");
+              setResult({ type: "success" });
             } catch {
-              setResult("error");
+              setResult({ type: "error", reason: "google_api" });
             }
           })
         }
@@ -31,14 +40,14 @@ export function SyncGoogleCalendarButton() {
       >
         {pending ? t("syncingGoogleCalendar") : t("syncGoogleCalendar")}
       </button>
-      {result === "success" && (
+      {result?.type === "success" && (
         <span role="status" className="text-sm text-green-700">
           {t("googleCalendarSynced", { count: syncedCount })}
         </span>
       )}
-      {result === "error" && (
+      {result?.type === "error" && (
         <span role="alert" className="text-sm text-red-700">
-          {t("googleCalendarSyncFailed")}
+          {t(`googleCalendarSyncErrors.${result.reason}`)}
         </span>
       )}
     </div>

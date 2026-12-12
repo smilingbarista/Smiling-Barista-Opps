@@ -9,7 +9,7 @@ export function ImportGoogleWorkshopsButton() {
   const t = useTranslations("calendar");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [result, setResult] = useState<"success" | "error" | null>(null);
+  const [result, setResult] = useState<"success" | "config" | "error" | null>(null);
   const [importedCount, setImportedCount] = useState(0);
 
   return (
@@ -23,7 +23,7 @@ export function ImportGoogleWorkshopsButton() {
             try {
               const response = await importWorkshops();
               setImportedCount(response.imported);
-              setResult("success");
+              setResult(response.googleConfigured ? "success" : "config");
               router.refresh();
             } catch {
               setResult("error");
@@ -34,9 +34,14 @@ export function ImportGoogleWorkshopsButton() {
       >
         {pending ? t("importingGoogleWorkshops") : t("importGoogleWorkshops")}
       </button>
-      {result === "success" && (
+      {(result === "success" || result === "config") && (
         <span role="status" className="text-sm text-green-700">
           {t("googleWorkshopsImported", { count: importedCount })}
+        </span>
+      )}
+      {result === "config" && (
+        <span role="alert" className="text-sm text-amber-700">
+          {t("googleCalendarNotConfigured")}
         </span>
       )}
       {result === "error" && (

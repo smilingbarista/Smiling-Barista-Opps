@@ -23,10 +23,24 @@ export async function refreshWorkshops() {
   updateTag(WIX_WORKSHOPS_TAG);
 }
 
-export async function syncGoogleCalendar(): Promise<{ synced: number }> {
+export type GoogleCalendarSyncFailure =
+  | "not_configured"
+  | "authentication"
+  | "permission"
+  | "calendar_not_found"
+  | "database"
+  | "google_api";
+
+export async function syncGoogleCalendar(): Promise<
+  { synced: number; error?: never } | { synced?: never; error: GoogleCalendarSyncFailure }
+> {
   const profile = await getCurrentProfile();
   if (profile?.role !== "admin") {
     throw new Error("Only admins can sync the Google Calendar");
+  }
+
+  if (!hasGoogleCalendarCredentials()) {
+    return { error: "not_configured" };
   }
 
   const supabase = await createClient();
@@ -37,19 +51,35 @@ export async function syncGoogleCalendar(): Promise<{ synced: number }> {
     )
     .neq("status", "gearchiveerd");
 
-  if (error) throw error;
-  const synced = await syncEventsToGoogleCalendar(data ?? []);
-  return { synced };
+  if (error) return { error: "database" };
+
+  try {
+    const synced = await syncEventsToGoogleCalendar(data ?? []);
+    return { synced };
+  } catch (syncError) {
+    const message =
+      syncError instanceof Error ? syncError.message : "";
+    if (message.includes("authentication failed")) {
+      return { error: "authentication" };
+    }
+    if (message.includes("(403)")) return { error: "permission" };
+    if (message.includes("(404)")) return { error: "calendar_not_found" };
+    return { error: "google_api" };
+  }
 }
 
-export async function importWorkshops(): Promise<{ imported: number }> {
+export async function importWorkshops(): Promise<{
+  imported: number;
+  googleConfigured: boolean;
+}> {
   const profile = await getCurrentProfile();
   if (profile?.role !== "admin") {
     throw new Error("Only admins can import workshops");
   }
 
+  const googleConfigured = hasGoogleCalendarCredentials();
   const [googleWorkshops, wixWorkshops] = await Promise.all([
-    hasGoogleCalendarCredentials() ? getGoogleCalendarWorkshops() : [],
+    googleConfigured ? getGoogleCalendarWorkshops() : [],
     getWorkshopSessions(),
   ]);
   const workshops = [
@@ -150,7 +180,7 @@ export async function importWorkshops(): Promise<{ imported: number }> {
 
   revalidatePath("/kalender");
   revalidatePath("/dashboard");
-  return { imported };
+  return { imported, googleConfigured };
 }
 
 export async function createEvent(formData: FormData) {

@@ -62,11 +62,19 @@
     "syncGoogleCalendar": "Synchroniseer naar Google Agenda",
     "syncingGoogleCalendar": "Synchroniseren...",
     "googleCalendarSynced": "Agenda bijgewerkt ({count} events)",
-    "googleCalendarSyncFailed": "Synchronisatie mislukt. Controleer de Google-configuratie.",
+    "googleCalendarSyncErrors": {
+      "not_configured": "Google-sync niet ingesteld: vul de service-account e-mail en private key in de serveromgeving in.",
+      "authentication": "Google weigert de service-accountgegevens. Controleer e-mail, private key en Google Calendar API.",
+      "permission": "Geen toegang tot deze agenda. Deel de agenda met het service-account met rechten om afspraken te wijzigen.",
+      "calendar_not_found": "Agenda niet gevonden. Controleer GOOGLE_CALENDAR_ID en of de agenda gedeeld is met het service-account.",
+      "database": "Events konden niet uit Supabase worden gelezen.",
+      "google_api": "Google Calendar gaf een fout terug. Controleer API-status en agenda-instellingen."
+    },
     "importGoogleWorkshops": "Workshops importeren als events",
     "importingGoogleWorkshops": "Importeren...",
     "googleWorkshopsImported": "Workshops verwerkt ({count})",
-    "googleWorkshopsImportFailed": "Import mislukt. Controleer de Google-configuratie."
+    "googleWorkshopsImportFailed": "Import mislukt. Controleer de Google-configuratie.",
+    "googleCalendarNotConfigured": "Google-import overgeslagen: service-accountgegevens ontbreken."
   },
   "event": {
     "briefingTitle": "Briefing",
@@ -112,6 +120,12 @@
     "breakfast": "Ontbijt",
     "personalizationSection": "Personalisatie",
     "personalizationItems": "Zeil, bekers, menu, ...",
+    "personalizationSail": "Zeil",
+    "personalizationCups": "Bekers",
+    "personalizationMenu": "Menu",
+    "personalizationNeeded": "Nodig",
+    "personalizationDone": "Gedaan",
+    "personalizationNote": "Notitie",
     "extra": "Extra",
     "checklistRemarks": "Heb je nog opmerkingen, liefste Barista?",
     "logisticsFlow": "Logistieke flow (intern)",

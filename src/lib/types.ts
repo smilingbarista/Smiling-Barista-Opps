@@ -35,7 +35,13 @@ export type EventRow = {
   is_workshop: boolean;
   google_calendar_event_id: string | null;
   wix_event_id: string | null;
+  personalization_checklist: PersonalizationChecklist;
 };
+
+export type PersonalizationChecklist = Record<
+  "zeil" | "bekers" | "menu",
+  { selected: boolean; done: boolean; note: string }
+>;
 
 export type EventDateRow = {
   id: string;

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
 import { veloprepChecklistName } from "@/lib/checklist-label";
+import type { PersonalizationChecklist } from "@/lib/types";
 
 const EVENT_FIELDS = [
   "departure_time",
@@ -23,7 +24,6 @@ const EVENT_FIELDS = [
   "menu",
   "pastry",
   "breakfast",
-  "personalization_items",
   "personalization_extra",
   "logistics_flow",
 ] as const;
@@ -35,11 +35,29 @@ export async function updateEvent(eventId: string, formData: FormData) {
   }
 
   const supabase = await createClient();
-  const updates: Record<string, string | null> = {};
+  const updates: Record<string, string | null | PersonalizationChecklist> = {};
   for (const field of EVENT_FIELDS) {
     const value = formData.get(field);
     updates[field] = value === null ? null : String(value) || null;
   }
+  const personalizationChecklist: PersonalizationChecklist = {
+    zeil: {
+      selected: formData.get("personalization_zeil_selected") === "on",
+      done: formData.get("personalization_zeil_done") === "on",
+      note: String(formData.get("personalization_zeil_note") ?? "").trim(),
+    },
+    bekers: {
+      selected: formData.get("personalization_bekers_selected") === "on",
+      done: formData.get("personalization_bekers_done") === "on",
+      note: String(formData.get("personalization_bekers_note") ?? "").trim(),
+    },
+    menu: {
+      selected: formData.get("personalization_menu_selected") === "on",
+      done: formData.get("personalization_menu_done") === "on",
+      note: String(formData.get("personalization_menu_note") ?? "").trim(),
+    },
+  };
+  updates.personalization_checklist = personalizationChecklist;
   updates.updated_at = new Date().toISOString();
   updates.updated_by = profile.id;
 

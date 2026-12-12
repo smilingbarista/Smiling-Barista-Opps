@@ -184,6 +184,11 @@ function toGoogleEvent(
   date: { id: string; event_date: string; service_start: string | null; service_end: string | null },
 ) {
   const hasServiceTimes = date.service_start && date.service_end;
+  const hasDidiAsBarista = event.barista_names?.some((name) =>
+    /\bdidi\b/i.test(name.trim()),
+  );
+  const didiTitleSuffix =
+    hasDidiAsBarista && !/\bdidi\b/i.test(event.title) ? " — Didi" : "";
   const details = [
     event.description,
     event.barista_names?.length
@@ -194,7 +199,7 @@ function toGoogleEvent(
     .join("\n\n");
 
   return {
-    summary: `${event.pending ? "?? " : ""}${event.title}`,
+    summary: `${event.pending ? "?? " : ""}${event.title}${didiTitleSuffix}`,
     ...(event.address ? { location: event.address } : {}),
     ...(details ? { description: details } : {}),
     start: hasServiceTimes
@@ -221,7 +226,8 @@ function toGoogleEvent(
 export async function syncEventsToGoogleCalendar(
   events: SyncEvent[],
 ): Promise<number> {
-  const calendarId = process.env.GOOGLE_CALENDAR_ID ?? DEFAULT_CALENDAR_ID;
+  const calendarId =
+    process.env.GOOGLE_CALENDAR_ID?.trim() || DEFAULT_CALENDAR_ID;
   const accessToken = await getAccessToken();
   const encodedCalendarId = encodeURIComponent(calendarId);
   const calendarPath = `/calendars/${encodedCalendarId}/events`;
@@ -306,7 +312,7 @@ export async function syncEventsToGoogleCalendar(
 export async function getGoogleCalendarWorkshops(): Promise<GoogleWorkshop[]> {
   const accessToken = await getAccessToken();
   const calendarPath = `/calendars/${encodeURIComponent(
-    process.env.GOOGLE_CALENDAR_ID ?? DEFAULT_CALENDAR_ID,
+    process.env.GOOGLE_CALENDAR_ID?.trim() || DEFAULT_CALENDAR_ID,
   )}/events`;
   const params = new URLSearchParams({
     maxResults: "2500",

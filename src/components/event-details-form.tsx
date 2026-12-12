@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { updateEvent, updateEventMeta } from "@/app/[locale]/events/[id]/actions";
 import { AutosizeTextarea } from "@/components/autosize-textarea";
-import type { EventDetailRow } from "@/lib/types";
+import type { EventDetailRow, PersonalizationChecklist } from "@/lib/types";
 
 function Field({
   label,
@@ -73,6 +73,14 @@ export function EventDetailsForm({
   const t = useTranslations("event");
   const common = useTranslations("common");
   const locale = useLocale();
+  const personalizationItems: {
+    key: keyof PersonalizationChecklist;
+    label: string;
+  }[] = [
+    { key: "zeil", label: t("personalizationSail") },
+    { key: "bekers", label: t("personalizationCups") },
+    { key: "menu", label: t("personalizationMenu") },
+  ];
 
   return (
     <>
@@ -156,8 +164,51 @@ export function EventDetailsForm({
 
       <fieldset className="flex flex-col gap-3">
         <legend className="font-medium">{t("personalizationSection")}</legend>
+        <div className="grid grid-cols-[minmax(4rem,1fr)_3.5rem_minmax(5rem,2fr)] items-center gap-x-2 gap-y-2 sm:gap-x-3">
+          <span className="text-xs font-medium text-black/50">{t("personalizationNeeded")}</span>
+          <span className="text-xs font-medium text-black/50">{t("personalizationDone")}</span>
+          <span className="text-xs font-medium text-black/50">{t("personalizationNote")}</span>
+          {personalizationItems.map(({ key, label }) => {
+            const item = event.personalization_checklist?.[key] ?? {
+              selected: false,
+              done: false,
+              note: "",
+            };
+            return (
+              <div key={key} className="col-span-3 grid grid-cols-subgrid items-center gap-x-3 border-t border-black/10 py-2">
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    name={`personalization_${key}_selected`}
+                    defaultChecked={item.selected}
+                    disabled={readOnly}
+                  />
+                  {label}
+                </label>
+                <label className="flex items-center justify-center">
+                  <input
+                    type="checkbox"
+                    name={`personalization_${key}_done`}
+                    aria-label={`${label}: ${t("personalizationDone")}`}
+                    defaultChecked={item.done}
+                    disabled={readOnly}
+                  />
+                </label>
+                <input
+                  type="text"
+                  name={`personalization_${key}_note`}
+                  aria-label={`${label}: ${t("personalizationNote")}`}
+                  defaultValue={item.note}
+                  readOnly={readOnly}
+                  className={`min-w-0 rounded border px-2 py-1 text-sm ${
+                    readOnly ? "border-transparent bg-black/5" : "border-black/20"
+                  }`}
+                />
+              </div>
+            );
+          })}
+        </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label={t("personalizationItems")} name="personalization_items" defaultValue={event.personalization_items} readOnly={readOnly} />
           <TextareaField label={t("extra")} name="personalization_extra" defaultValue={event.personalization_extra} readOnly={readOnly} />
         </div>
         <TextareaField label={t("logisticsFlow")} name="logistics_flow" defaultValue={event.logistics_flow} readOnly={readOnly} />

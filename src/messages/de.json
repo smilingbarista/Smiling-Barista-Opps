@@ -62,11 +62,19 @@
     "syncGoogleCalendar": "Mit Google Kalender synchronisieren",
     "syncingGoogleCalendar": "Synchronisierung...",
     "googleCalendarSynced": "Kalender aktualisiert ({count} Events)",
-    "googleCalendarSyncFailed": "Synchronisierung fehlgeschlagen. Google-Konfiguration prüfen.",
+    "googleCalendarSyncErrors": {
+      "not_configured": "Google-Synchronisierung nicht eingerichtet: Dienstkonto-E-Mail und privaten Schlüssel in der Serverumgebung hinterlegen.",
+      "authentication": "Google hat die Dienstkonto-Zugangsdaten abgelehnt. E-Mail, privaten Schlüssel und Calendar API prüfen.",
+      "permission": "Das Dienstkonto hat keinen Zugriff auf diesen Kalender. Kalender mit Änderungsrechten freigeben.",
+      "calendar_not_found": "Kalender nicht gefunden. GOOGLE_CALENDAR_ID und Kalenderfreigabe prüfen.",
+      "database": "Events konnten nicht aus Supabase gelesen werden.",
+      "google_api": "Google Calendar hat einen Fehler zurückgegeben. API-Status und Kalendereinstellungen prüfen."
+    },
     "importGoogleWorkshops": "Workshops als Events importieren",
     "importingGoogleWorkshops": "Importiere...",
     "googleWorkshopsImported": "Workshops verarbeitet ({count})",
-    "googleWorkshopsImportFailed": "Import fehlgeschlagen. Google-Konfiguration prüfen."
+    "googleWorkshopsImportFailed": "Import fehlgeschlagen. Google-Konfiguration prüfen.",
+    "googleCalendarNotConfigured": "Google-Import übersprungen: Servicekonto-Zugangsdaten fehlen."
   },
   "event": {
     "briefingTitle": "Briefing",
@@ -112,6 +120,12 @@
     "breakfast": "Frühstück",
     "personalizationSection": "Personalisierung",
     "personalizationItems": "Tischdecke, Becher, Menü, ...",
+    "personalizationSail": "Tischdecke",
+    "personalizationCups": "Becher",
+    "personalizationMenu": "Menü",
+    "personalizationNeeded": "Benötigt",
+    "personalizationDone": "Erledigt",
+    "personalizationNote": "Notiz",
     "extra": "Extra",
     "checklistRemarks": "Hast du noch Anmerkungen, liebe Barista?",
     "logisticsFlow": "Interner Logistikablauf",

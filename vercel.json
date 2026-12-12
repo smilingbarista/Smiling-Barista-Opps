@@ -3,6 +3,10 @@
     {
       "path": "/api/backup/generate",
       "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/events/weekly-summary",
+      "schedule": "0 7 * * 1,4"
     }
   ]
 }

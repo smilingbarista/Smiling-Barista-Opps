@@ -59,6 +59,16 @@ projectnamen op te slaan. In Leads kun je afzendergegevens controleren; in
 Projecten kun je de projectnaam wijzigen. De oorspronkelijke e-mail blijft
 ongewijzigd.
 
+De eventplanning wordt op maandag en donderdag om 07:00 UTC (08:00 in Belgische
+wintertijd, 09:00 in zomertijd) naar Matthieu en Smiling Barista gemaild. Hiervoor
+is een aparte Gmail OAuth-refresh-token nodig met de scope
+`https://www.googleapis.com/auth/gmail.send`. Stel `GMAIL_SEND_REFRESH_TOKEN`
+in naast `GMAIL_CLIENT_ID` en `GMAIL_CLIENT_SECRET` in Vercel. De mail wordt
+verstuurd vanuit het Google-account dat deze token heeft verleend. De planning
+bevat events voor de komende acht weken; vanaf zes weken voor een opdracht
+zonder bevestigde barista wordt de vetgedrukte rode melding
+"Opgepast, barista deze week vastleggen." opgenomen.
+
 Dagelijkse, wekelijkse, maandelijkse, kwartaal- en jaartaken zijn beschikbaar onder **Taken**.
 Ingelogde medewerkers kunnen taken toevoegen; admins kunnen taken aanpassen,
 activeren, pauzeren en verwijderen. Admins kiezen voor wekelijkse taken een

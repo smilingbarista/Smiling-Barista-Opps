@@ -32,6 +32,9 @@ export type EventRow = {
   barista_confirmed: boolean;
   barista_tentative_other_job: boolean;
   pending: boolean;
+  is_workshop: boolean;
+  google_calendar_event_id: string | null;
+  wix_event_id: string | null;
 };
 
 export type EventDateRow = {

@@ -62,7 +62,11 @@
     "syncGoogleCalendar": "Synchroniseer naar Google Agenda",
     "syncingGoogleCalendar": "Synchroniseren...",
     "googleCalendarSynced": "Agenda bijgewerkt ({count} events)",
-    "googleCalendarSyncFailed": "Synchronisatie mislukt. Controleer de Google-configuratie."
+    "googleCalendarSyncFailed": "Synchronisatie mislukt. Controleer de Google-configuratie.",
+    "importGoogleWorkshops": "Workshops importeren als events",
+    "importingGoogleWorkshops": "Importeren...",
+    "googleWorkshopsImported": "Workshops verwerkt ({count})",
+    "googleWorkshopsImportFailed": "Import mislukt. Controleer de Google-configuratie."
   },
   "event": {
     "briefingTitle": "Briefing",

@@ -4,6 +4,25 @@ const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const CALENDAR_API = "https://www.googleapis.com/calendar/v3";
 const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.events";
 const TIME_ZONE = "Europe/Brussels";
+const DEFAULT_CALENDAR_ID =
+  "3d12bf847e0dd9ab6695ced6d1ec665438c4fa20866cac41bbcae1a8cd584331@group.calendar.google.com";
+
+export type GoogleWorkshop = {
+  googleEventId: string;
+  title: string;
+  eventDate: string;
+  serviceStart: string | null;
+  serviceEnd: string | null;
+  address: string | null;
+  description: string | null;
+};
+
+export function hasGoogleCalendarCredentials(): boolean {
+  return Boolean(
+    process.env.GOOGLE_CALENDAR_SERVICE_ACCOUNT_EMAIL &&
+      process.env.GOOGLE_CALENDAR_SERVICE_ACCOUNT_PRIVATE_KEY,
+  );
+}
 
 type SyncEvent = {
   id: string;
@@ -25,6 +44,12 @@ type SyncEvent = {
 
 type CalendarEvent = {
   id?: string;
+  status?: string;
+  summary?: string;
+  description?: string;
+  location?: string;
+  start?: { date?: string; dateTime?: string; timeZone?: string };
+  end?: { date?: string; dateTime?: string; timeZone?: string };
   extendedProperties?: { private?: Record<string, string> };
 };
 
@@ -35,6 +60,55 @@ type CalendarEventList = {
 
 function encodeBase64Url(value: string): string {
   return Buffer.from(value).toString("base64url");
+}
+
+function workshopTitle(title: string): boolean {
+  return /\b(?:workshops?|cursussen?|courses?|latte art|barista|slow brew|cocktail)\b/i.test(
+    title,
+  );
+}
+
+function localDateTime(value: string, timeZone: string): string {
+  const date = new Date(value);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}`;
+}
+
+function toGoogleWorkshop(event: CalendarEvent): GoogleWorkshop | null {
+  const title = event.summary?.trim();
+  if (!event.id || !title || !workshopTitle(title) || !event.start) return null;
+
+  const timeZone = event.start.timeZone ?? TIME_ZONE;
+  const start = event.start.dateTime
+    ? localDateTime(event.start.dateTime, timeZone)
+    : event.start.date
+      ? `${event.start.date}T00:00`
+      : null;
+  if (!start) return null;
+
+  const end = event.end?.dateTime
+    ? localDateTime(event.end.dateTime, timeZone)
+    : null;
+
+  return {
+    googleEventId: event.id,
+    title,
+    eventDate: start.slice(0, 10),
+    serviceStart: event.start.dateTime ? start.slice(11, 16) : null,
+    serviceEnd: end?.slice(11, 16) ?? null,
+    address: event.location?.trim() || null,
+    description: event.description?.trim() || null,
+  };
 }
 
 async function getAccessToken(): Promise<string> {
@@ -147,9 +221,7 @@ function toGoogleEvent(
 export async function syncEventsToGoogleCalendar(
   events: SyncEvent[],
 ): Promise<number> {
-  const calendarId = process.env.GOOGLE_CALENDAR_ID;
-  if (!calendarId) throw new Error("Google Calendar export is not configured");
-
+  const calendarId = process.env.GOOGLE_CALENDAR_ID ?? DEFAULT_CALENDAR_ID;
   const accessToken = await getAccessToken();
   const encodedCalendarId = encodeURIComponent(calendarId);
   const calendarPath = `/calendars/${encodedCalendarId}/events`;
@@ -229,4 +301,38 @@ export async function syncEventsToGoogleCalendar(
   }
 
   return currentEvents.size;
+}
+
+export async function getGoogleCalendarWorkshops(): Promise<GoogleWorkshop[]> {
+  const accessToken = await getAccessToken();
+  const calendarPath = `/calendars/${encodeURIComponent(
+    process.env.GOOGLE_CALENDAR_ID ?? DEFAULT_CALENDAR_ID,
+  )}/events`;
+  const params = new URLSearchParams({
+    maxResults: "2500",
+    orderBy: "startTime",
+    singleEvents: "true",
+    showDeleted: "false",
+    timeMin: new Date().toISOString(),
+  });
+
+  const workshops: GoogleWorkshop[] = [];
+  let pageToken: string | undefined;
+  do {
+    if (pageToken) params.set("pageToken", pageToken);
+    const page = await calendarRequest<CalendarEventList>(
+      accessToken,
+      `${calendarPath}?${params}`,
+    );
+    for (const event of page?.items ?? []) {
+      if (event.extendedProperties?.private?.veloprepSource === "veloprep") {
+        continue;
+      }
+      const workshop = toGoogleWorkshop(event);
+      if (workshop) workshops.push(workshop);
+    }
+    pageToken = page?.nextPageToken;
+  } while (pageToken);
+
+  return workshops;
 }

@@ -56,7 +56,9 @@ export function CalendarView({
           title: `${e.pending ? "?? " : ""}${eventTitleWithTime(calendarEvent)}`,
           start: date.event_date,
           allDay: true,
-          color: e.pending ? PENDING_EVENT_BORDER_COLOR : eventColor(e.title),
+          color: e.pending
+            ? PENDING_EVENT_BORDER_COLOR
+            : eventColor(e.title, e.is_workshop),
           borderColor: e.pending ? PENDING_EVENT_BORDER_COLOR : undefined,
           classNames: e.pending ? ["pending-event"] : [],
           editable: !!isAdmin,
@@ -69,7 +71,9 @@ export function CalendarView({
         };
       });
     }),
-    ...workshops.map((w) => {
+    ...workshops
+      .filter((workshop) => !events.some((event) => event.wix_event_id === workshop.id))
+      .map((w) => {
       const tooltip = [
         w.title,
         w.startTime && w.endTime ? `${w.startTime}–${w.endTime}` : w.startTime,

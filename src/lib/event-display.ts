@@ -8,13 +8,15 @@ export function formatTime(time: string | null): string | null {
 // Standaardblauw voor events, en een lichter blauw voor teambuildings.
 export const EVENT_COLOR = "#0366c5";
 export const TEAMBUILDING_COLOR = "#5b9bd5";
+export const WORKSHOP_COLOR = "#0f766e";
 export const PENDING_EVENT_BORDER_COLOR = "#c6e2ff";
 
 export function isTeambuildingEvent(title: string): boolean {
   return title.toLowerCase().includes("teambuilding");
 }
 
-export function eventColor(title: string): string {
+export function eventColor(title: string, isWorkshop = false): string {
+  if (isWorkshop) return WORKSHOP_COLOR;
   return isTeambuildingEvent(title) ? TEAMBUILDING_COLOR : EVENT_COLOR;
 }
 

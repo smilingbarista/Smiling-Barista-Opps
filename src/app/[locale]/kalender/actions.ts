@@ -4,8 +4,15 @@ import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
 import { veloprepChecklistName } from "@/lib/checklist-label";
-import { syncEventsToGoogleCalendar } from "@/lib/google-calendar";
-import { WIX_WORKSHOPS_TAG } from "@/lib/wix";
+import {
+  getGoogleCalendarWorkshops,
+  hasGoogleCalendarCredentials,
+  syncEventsToGoogleCalendar,
+} from "@/lib/google-calendar";
+import {
+  getWorkshopSessions,
+  WIX_WORKSHOPS_TAG,
+} from "@/lib/wix";
 
 // Ververst de gecachte workshopdata uit Wix. Wordt aangeroepen door de
 // "Workshops nu inlezen"-knop; verder leest de app Wix maar 1x per week.
@@ -33,6 +40,117 @@ export async function syncGoogleCalendar(): Promise<{ synced: number }> {
   if (error) throw error;
   const synced = await syncEventsToGoogleCalendar(data ?? []);
   return { synced };
+}
+
+export async function importWorkshops(): Promise<{ imported: number }> {
+  const profile = await getCurrentProfile();
+  if (profile?.role !== "admin") {
+    throw new Error("Only admins can import workshops");
+  }
+
+  const [googleWorkshops, wixWorkshops] = await Promise.all([
+    hasGoogleCalendarCredentials() ? getGoogleCalendarWorkshops() : [],
+    getWorkshopSessions(),
+  ]);
+  const workshops = [
+    ...googleWorkshops.map((workshop) => ({
+      sourceId: workshop.googleEventId,
+      sourceColumn: "google_calendar_event_id" as const,
+      title: workshop.title,
+      eventDate: workshop.eventDate,
+      serviceStart: workshop.serviceStart,
+      serviceEnd: workshop.serviceEnd,
+      address: workshop.address,
+      description: workshop.description,
+    })),
+    ...wixWorkshops.map((workshop) => ({
+      sourceId: workshop.id,
+      sourceColumn: "wix_event_id" as const,
+      title: workshop.title,
+      eventDate: workshop.date,
+      serviceStart: workshop.startTime || null,
+      serviceEnd: workshop.endTime || null,
+      address: workshop.locationAddress ?? workshop.locationName,
+      description: workshop.instructors.length
+        ? `Instructeurs: ${workshop.instructors.join(", ")}`
+        : null,
+    })),
+  ];
+  const supabase = await createClient();
+  let imported = 0;
+
+  for (const workshop of workshops) {
+    const { data: existing, error: lookupError } = await supabase
+      .from("events")
+      .select("id, status")
+      .eq(workshop.sourceColumn, workshop.sourceId)
+      .maybeSingle();
+    if (lookupError) throw lookupError;
+    if (existing?.status === "gearchiveerd") continue;
+
+    const eventFields = {
+      title: workshop.title,
+      event_date: workshop.eventDate,
+      service_start: workshop.serviceStart,
+      service_end: workshop.serviceEnd,
+      address: workshop.address,
+      description: workshop.description,
+      is_workshop: true,
+      [workshop.sourceColumn]: workshop.sourceId,
+    };
+
+    if (existing) {
+      const { error } = await supabase
+        .from("events")
+        .update({
+          ...eventFields,
+          updated_at: new Date().toISOString(),
+          updated_by: profile.id,
+        })
+        .eq("id", existing.id);
+      if (error) throw error;
+    } else {
+      const { data: created, error } = await supabase
+        .from("events")
+        .insert({
+          ...eventFields,
+          status: "gepland",
+          pending: false,
+          barista_names: [],
+          barista_confirmed: false,
+          barista_tentative_other_job: false,
+          created_by: profile.id,
+          google_calendar_event_id:
+            workshop.sourceColumn === "google_calendar_event_id"
+              ? workshop.sourceId
+              : null,
+          wix_event_id:
+            workshop.sourceColumn === "wix_event_id"
+              ? workshop.sourceId
+              : null,
+        })
+        .select("id")
+        .single();
+      if (error) throw error;
+
+      const { data: checklistTemplate } = await supabase
+        .from("checklist_templates")
+        .select("id")
+        .eq("code", "teambuilding_latte_art")
+        .maybeSingle();
+      if (checklistTemplate) {
+        const { error: checklistError } = await supabase
+          .from("event_checklists")
+          .insert({ event_id: created.id, template_id: checklistTemplate.id });
+        if (checklistError) throw checklistError;
+      }
+    }
+    imported += 1;
+  }
+
+  revalidatePath("/kalender");
+  revalidatePath("/dashboard");
+  return { imported };
 }
 
 export async function createEvent(formData: FormData) {

@@ -62,7 +62,11 @@
     "syncGoogleCalendar": "Mit Google Kalender synchronisieren",
     "syncingGoogleCalendar": "Synchronisierung...",
     "googleCalendarSynced": "Kalender aktualisiert ({count} Events)",
-    "googleCalendarSyncFailed": "Synchronisierung fehlgeschlagen. Google-Konfiguration prüfen."
+    "googleCalendarSyncFailed": "Synchronisierung fehlgeschlagen. Google-Konfiguration prüfen.",
+    "importGoogleWorkshops": "Workshops als Events importieren",
+    "importingGoogleWorkshops": "Importiere...",
+    "googleWorkshopsImported": "Workshops verarbeitet ({count})",
+    "googleWorkshopsImportFailed": "Import fehlgeschlagen. Google-Konfiguration prüfen."
   },
   "event": {
     "briefingTitle": "Briefing",

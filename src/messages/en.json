@@ -62,7 +62,11 @@
     "syncGoogleCalendar": "Sync to Google Calendar",
     "syncingGoogleCalendar": "Syncing...",
     "googleCalendarSynced": "Calendar updated ({count} events)",
-    "googleCalendarSyncFailed": "Sync failed. Check the Google configuration."
+    "googleCalendarSyncFailed": "Sync failed. Check the Google configuration.",
+    "importGoogleWorkshops": "Import workshops as events",
+    "importingGoogleWorkshops": "Importing...",
+    "googleWorkshopsImported": "Workshops processed ({count})",
+    "googleWorkshopsImportFailed": "Import failed. Check the Google configuration."
   },
   "event": {
     "briefingTitle": "Briefing",

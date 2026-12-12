@@ -68,7 +68,7 @@
       "permission": "Geen toegang tot deze agenda. Deel de agenda met het service-account met rechten om afspraken te wijzigen.",
       "calendar_not_found": "Agenda niet gevonden. Controleer GOOGLE_CALENDAR_ID en of de agenda gedeeld is met het service-account.",
       "database": "Events konden niet uit Supabase worden gelezen.",
-      "google_api": "Google Calendar gaf een fout terug. Controleer API-status en agenda-instellingen."
+      "google_api": "Google Calendar gaf HTTP-status {status} terug. Controleer API-status en agenda-instellingen."
     },
     "importGoogleWorkshops": "Workshops importeren als events",
     "importingGoogleWorkshops": "Importeren...",

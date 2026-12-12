@@ -68,7 +68,7 @@
       "permission": "The service account cannot access this calendar. Share it with the account and allow event changes.",
       "calendar_not_found": "Calendar not found. Check GOOGLE_CALENDAR_ID and calendar sharing.",
       "database": "Events could not be read from Supabase.",
-      "google_api": "Google Calendar returned an error. Check API status and calendar settings."
+      "google_api": "Google Calendar returned HTTP status {status}. Check API status and calendar settings."
     },
     "importGoogleWorkshops": "Import workshops as events",
     "importingGoogleWorkshops": "Importing...",

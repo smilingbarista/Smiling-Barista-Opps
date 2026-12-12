@@ -68,7 +68,7 @@
       "permission": "Le compte de service n'a pas accès à cet agenda. Partagez-le avec l'autorisation de modifier les événements.",
       "calendar_not_found": "Agenda introuvable. Vérifiez GOOGLE_CALENDAR_ID et le partage de l'agenda.",
       "database": "Impossible de lire les événements depuis Supabase.",
-      "google_api": "Google Calendar a renvoyé une erreur. Vérifiez l'API et les paramètres de l'agenda."
+      "google_api": "Google Calendar a renvoyé le statut HTTP {status}. Vérifiez l'API et les paramètres de l'agenda."
     },
     "importGoogleWorkshops": "Importer les ateliers comme événements",
     "importingGoogleWorkshops": "Importation...",

@@ -32,7 +32,8 @@ export type GoogleCalendarSyncFailure =
   | "google_api";
 
 export async function syncGoogleCalendar(): Promise<
-  { synced: number; error?: never } | { synced?: never; error: GoogleCalendarSyncFailure }
+  | { synced: number; error?: never; status?: never }
+  | { synced?: never; error: GoogleCalendarSyncFailure; status?: number }
 > {
   const profile = await getCurrentProfile();
   if (profile?.role !== "admin") {
@@ -64,7 +65,8 @@ export async function syncGoogleCalendar(): Promise<
     }
     if (message.includes("(403)")) return { error: "permission" };
     if (message.includes("(404)")) return { error: "calendar_not_found" };
-    return { error: "google_api" };
+    const status = message.match(/\((\d{3})\)/)?.[1];
+    return { error: "google_api", status: status ? Number(status) : undefined };
   }
 }
 

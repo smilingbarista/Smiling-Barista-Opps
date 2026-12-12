@@ -68,7 +68,7 @@
       "permission": "Das Dienstkonto hat keinen Zugriff auf diesen Kalender. Kalender mit Änderungsrechten freigeben.",
       "calendar_not_found": "Kalender nicht gefunden. GOOGLE_CALENDAR_ID und Kalenderfreigabe prüfen.",
       "database": "Events konnten nicht aus Supabase gelesen werden.",
-      "google_api": "Google Calendar hat einen Fehler zurückgegeben. API-Status und Kalendereinstellungen prüfen."
+      "google_api": "Google Calendar hat den HTTP-Status {status} zurückgegeben. API-Status und Kalendereinstellungen prüfen."
     },
     "importGoogleWorkshops": "Workshops als Events importieren",
     "importingGoogleWorkshops": "Importiere...",
